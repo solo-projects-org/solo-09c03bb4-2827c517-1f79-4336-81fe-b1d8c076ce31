@@ -1,0 +1,20 @@
+services:
+  api:
+    build: .
+    image: vacancy-estimator:latest
+    ports:
+      - "8000:8000"
+    environment:
+      DB_PATH: /data/vacancy.db
+      SEED: "20240601"
+      # 可选：覆盖名册规模与样本量（仅首次建库时生效）
+      # WATER_SIZE: "500"
+      # WATER_SAMPLE: "60"
+      # PROPERTY_SIZE: "400"
+      # PROPERTY_SAMPLE: "50"
+    volumes:
+      - vacancy-data:/data
+    restart: unless-stopped
+
+volumes:
+  vacancy-data:
