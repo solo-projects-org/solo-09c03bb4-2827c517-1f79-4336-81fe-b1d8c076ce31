@@ -54,6 +54,30 @@ CREATE TABLE IF NOT EXISTS links (
     FOREIGN KEY (roster_a, unit_a) REFERENCES roster_units(roster, unit_id),
     FOREIGN KEY (roster_b, unit_b) REFERENCES roster_units(roster, unit_id)
 );
+
+-- 督查核查：抽签前核定的同址清单 + 告警阈值，一次入库即生效。
+-- base_audit_id 为提交时携带的当前核查号（首次为空），构成版本链；
+-- 只有最新一行是"已生效的核查"，估算沿用它决定是否停发。
+CREATE TABLE IF NOT EXISTS audits (
+    audit_id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    base_audit_id    INTEGER REFERENCES audits(audit_id),
+    threshold        REAL NOT NULL CHECK (threshold >= 0 AND threshold <= 1),
+    list_size        INTEGER NOT NULL,
+    water_sampled    INTEGER NOT NULL,
+    property_sampled INTEGER NOT NULL,
+    both_sampled     INTEGER NOT NULL,
+    passed           INTEGER NOT NULL DEFAULT 0 CHECK (passed IN (0, 1)),
+    created_at       TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+
+-- 核查清单明细（一对一同址：两侧各自唯一）
+CREATE TABLE IF NOT EXISTS audit_pairs (
+    audit_id      INTEGER NOT NULL REFERENCES audits(audit_id),
+    water_unit    TEXT NOT NULL,
+    property_unit TEXT NOT NULL,
+    PRIMARY KEY (audit_id, water_unit),
+    UNIQUE (audit_id, property_unit)
+);
 """
 
 
